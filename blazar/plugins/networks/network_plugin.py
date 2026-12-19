@@ -491,7 +491,8 @@ class NetworkPlugin(base.BasePlugin):
         cant_update_extra_capability = []
         cant_delete_extra_capability = []
         previous_capabilities = self._get_extra_capabilities(network_id)
-        updated_keys = set(values.keys()) & set(previous_capabilities.keys())
+        updated_keys = self._changed_extra_capabilities(
+            values, previous_capabilities)
         new_keys = set(values.keys()) - set(previous_capabilities.keys())
 
         for key in updated_keys:
