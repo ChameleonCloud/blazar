@@ -78,6 +78,40 @@ class BasePluginTestCase(tests.TestCase):
         project_id = "923cf8d0-e65c-11eb-ba80-0242ac130004"
         self.assertFalse(self.plugin.is_project_allowed(project_id, resource))
 
+    def test__changed_extra_capabilities(self):
+        # caller sends the same values as stored, so no values change.
+        self.assertEqual(
+            set(),
+            self.plugin._changed_extra_capabilities(
+                {"foo": "old"}, {"foo": "old"}
+            ),
+        )
+
+        # Adding a new capability does not change any existing ones
+        self.assertEqual(
+            set(),
+            self.plugin._changed_extra_capabilities(
+                {"bar": "new"}, {"foo": "old"}
+            ),
+        )
+
+        # Changing a stored value shoule appear as a change
+        self.assertEqual(
+            {"foo"},
+            self.plugin._changed_extra_capabilities(
+                {"foo": "new"}, {"foo": "old"}
+            ),
+        )
+
+        # Removing a capability from a resource (by setting value = None)
+        # is a change
+        self.assertEqual(
+            {"foo"},
+            self.plugin._changed_extra_capabilities(
+                {"foo": None}, {"foo": "old"}
+            ),
+        )
+
     def test_add_extra_allocation_info_deleted_user(self):
         conf = self.useFixture(conf_fixture.Config(cfg.CONF))
         conf.config(allocation_extras=['user_name'], group='api')
