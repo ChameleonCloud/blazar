@@ -181,6 +181,17 @@ class BasePlugin(object, metaclass=abc.ABCMeta):
             return project_id in authorized_projects
         return True
 
+    def _changed_extra_capabilities(self, values, previous_capabilities):
+        """Return the keys in values whose stored capability value differs.
+
+        Rewriting a capability with the value it already has is a no-op, so it
+        shouldn't count as a conflict with reservations that depend on it.
+        """
+        return {
+            key for key in values.keys() & previous_capabilities.keys()
+            if values[key] != previous_capabilities[key]
+        }
+
     def add_extra_allocation_info(self, resource_allocations):
         """Add extra information to allocations (to show in calendar)"""
         extras = CONF.api.allocation_extras
